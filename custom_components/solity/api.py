@@ -176,7 +176,9 @@ class SolityClient:
         data = await self.control(device_id, "get_status", "")
         msg = (data.get("contents") or {}).get("controlDeviceMessage", "{}")
         try:
-            return json.loads(msg)
+            parsed = json.loads(msg)
+            _LOGGER.debug("Solity get_status reply: %s", parsed)
+            return parsed
         except (ValueError, TypeError):
             return {}
 

@@ -151,14 +151,6 @@ class SolityStatusCoordinator(DataUpdateCoordinator[dict]):
         def _get_merged_data() -> dict:
             return {**(self.data or {}), **base_data}
 
-        # If gateway is offline, skip physical lock wake-up (get_status) to avoid timeouts and gateway buffer lockups
-        if self.gateway_conn_status == "N":
-            self.last_poll_ok = False
-            _LOGGER.debug(
-                "Solity gateway is offline (gatewayConnStatus=N); skipping wake-up get_status poll"
-            )
-            return _get_merged_data()
-
         try:
             if self._fast:
                 async with asyncio.timeout(VERIFY_POLL_TIMEOUT):
@@ -315,11 +307,6 @@ class SolityStatusCoordinator(DataUpdateCoordinator[dict]):
         try:
             # Wait 3 seconds for the physical lock motor to complete movement
             await asyncio.sleep(3.0)
-            if self.gateway_conn_status == "N":
-                trace.append({"t": 3.0, "result": "gateway_offline"})
-                self._record_verify(3.0, 0, "gateway_offline", trace)
-                return
-
             await self._async_fast_refresh()
             elapsed = round(loop.time() - start, 1)
             if self.last_poll_ok:

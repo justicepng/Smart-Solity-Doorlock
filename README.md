@@ -3,7 +3,7 @@
 솔리티(SOLITY) 스마트 도어락을 **SmartThings 없이** 솔리티 클라우드 API 및 ESPHome 블루투스 프록시(Bluetooth Proxy)로 직접 연동하는 Home Assistant 커스텀 통합구성요소입니다.
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/default)
-[![version](https://img.shields.io/badge/version-v1.7.1-blue.svg)](https://github.com/justicepng/Smart-Solity-Doorlock/releases)
+[![version](https://img.shields.io/badge/version-v1.7.2-blue.svg)](https://github.com/justicepng/Smart-Solity-Doorlock/releases)
 
 ---
 
@@ -163,6 +163,11 @@ action:
 ---
 
 ## 📋 릴리스 변경 이력 (Changelog)
+
+### v1.7.2 (2026-12-22)
+- **구성원(서브) 계정에서 `gatewayConnStatus: "N"`으로 인해 상태 조회가 차단되던 버그 수정**:
+  - 솔리티 클라우드 API(`/api_v2/myDevice`)가 구성원 계정에는 게이트웨이 연결 상태를 `"N"`으로 내려주는 경우가 있어, 실제로 게이트웨이가 정상 작동 중임에도 `get_status` 조회가 건너뛰어지던 문제를 해결했습니다.
+  - `게이트웨이 연결` 센서도 실제 `get_status` 응답 성공 여부(`last_poll_ok`)를 함께 반영하도록 개선했습니다.
 
 ### v1.7.1 (2026-12-22)
 - **제어 명령 지연/경로 진단 속성 추가**: `lock` 엔티티에 `last_command`(`lock`/`unlock`), `last_command_seconds`(소요 시간), `last_command_via`(`ble`/`cloud`) 속성을 기록하여 실제 응답 지연과 제어 경로를 즉시 확인 가능.

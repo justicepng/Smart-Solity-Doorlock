@@ -91,6 +91,8 @@ class SolityGatewaySensor(CoordinatorEntity[SolityStatusCoordinator], BinarySens
 
     @property
     def is_on(self) -> bool | None:
+        if self.coordinator.last_poll_ok:
+            return True
         status = self.coordinator.gateway_conn_status
         if status is None:
             return None
