@@ -47,11 +47,38 @@
       },
       "last_access": {
         "name": "Last access record"
+      },
+      "last_access_time": {
+        "name": "Last access time"
+      },
+      "today_access": {
+        "name": "Today's access"
+      },
+      "rssi": {
+        "name": "Signal strength"
+      },
+      "count_card": {
+        "name": "Registered cards"
+      },
+      "count_password": {
+        "name": "Registered passwords"
+      },
+      "count_fingerprint": {
+        "name": "Registered fingerprints"
+      },
+      "system_mode": {
+        "name": "System mode"
+      },
+      "sub_latch": {
+        "name": "Sub-latch"
       }
     },
     "binary_sensor": {
       "door": {
         "name": "Door open sensor"
+      },
+      "gateway": {
+        "name": "Gateway connectivity"
       }
     },
     "event": {

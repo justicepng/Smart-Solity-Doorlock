@@ -346,6 +346,7 @@ class SolityLock(CoordinatorEntity[SolityStatusCoordinator], LockEntity, Restore
             return
 
         self._is_locking = True
+        self.coordinator.mark_motor_active()
         self.async_write_ha_state()
 
         control_mode = self._entry.options.get(CONF_CONTROL_MODE, DEFAULT_CONTROL_MODE)
@@ -393,6 +394,7 @@ class SolityLock(CoordinatorEntity[SolityStatusCoordinator], LockEntity, Restore
             return
 
         self._is_unlocking = True
+        self.coordinator.mark_motor_active()
         self.async_write_ha_state()
 
         control_mode = self._entry.options.get(CONF_CONTROL_MODE, DEFAULT_CONTROL_MODE)

@@ -58,11 +58,38 @@
       },
       "last_access": {
         "name": "마지막 출입 기록"
+      },
+      "last_access_time": {
+        "name": "마지막 출입 시각"
+      },
+      "today_access": {
+        "name": "오늘 출입"
+      },
+      "rssi": {
+        "name": "신호 세기"
+      },
+      "count_card": {
+        "name": "등록 카드 수"
+      },
+      "count_password": {
+        "name": "등록 비밀번호 수"
+      },
+      "count_fingerprint": {
+        "name": "등록 지문 수"
+      },
+      "system_mode": {
+        "name": "시스템 모드"
+      },
+      "sub_latch": {
+        "name": "보조 래치"
       }
     },
     "binary_sensor": {
       "door": {
         "name": "현관문 열림 감지"
+      },
+      "gateway": {
+        "name": "게이트웨이 연결"
       }
     },
     "event": {

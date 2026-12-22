@@ -92,6 +92,7 @@ class SolityStatusCoordinator(DataUpdateCoordinator[dict]):
         self.last_verify_trace: list[dict[str, Any]] = []
         self._fast = False
         self._door_assumed = False
+        self.last_motor_at: float = 0.0
 
     async def async_sync_face_nicknames(self, force: bool = False) -> dict[str, str]:
         """Fetch face key nicknames from Solity Cloud and update cache."""
@@ -226,8 +227,14 @@ class SolityStatusCoordinator(DataUpdateCoordinator[dict]):
         return False
 
     @callback
+    def mark_motor_active(self) -> None:
+        """Record motor actuation timestamp for battery voltage sag compensation."""
+        self.last_motor_at = time.monotonic()
+
+    @callback
     def mark_unlocked(self, assume_open: bool = False) -> None:
         """An open happened: drop the cached 'locked' so it reflects unlocked immediately."""
+        self.last_motor_at = time.monotonic()
         data = dict(self.data or {})
         data["deadBolt"] = 0
         if assume_open:
@@ -241,6 +248,7 @@ class SolityStatusCoordinator(DataUpdateCoordinator[dict]):
     @callback
     def mark_locked(self) -> None:
         """A close/lock happened: set deadBolt=1 and subLatch=1."""
+        self.last_motor_at = time.monotonic()
         data = dict(self.data or {})
         data["deadBolt"] = 1
         data["subLatch"] = 1
