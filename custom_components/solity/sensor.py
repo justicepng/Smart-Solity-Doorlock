@@ -46,7 +46,6 @@ from .coordinator import SolityLogCoordinator, SolityStatusCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
-MOTOR_SAG_SECONDS = 12.0
 MAX_TODAY_ENTRIES = 100
 KST = timezone(timedelta(hours=9))
 
@@ -194,13 +193,6 @@ class SolityBatterySensor(CoordinatorEntity[SolityStatusCoordinator], RestoreSen
         if value is not None:
             try:
                 parsed = int(value)
-                # Motor sag compensation: ignore transient low voltage right after lock/unlock
-                if (
-                    self._restored_battery is not None
-                    and parsed < self._restored_battery
-                    and (time.monotonic() - self.coordinator.last_motor_at) < MOTOR_SAG_SECONDS
-                ):
-                    return self._restored_battery
                 self._restored_battery = parsed
                 return parsed
             except (ValueError, TypeError):

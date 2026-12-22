@@ -327,6 +327,9 @@ class SolityLock(CoordinatorEntity[SolityStatusCoordinator], LockEntity, Restore
             "last_verify_polls": self.coordinator.last_verify_polls,
             "last_verify_result": self.coordinator.last_verify_result,
             "last_verify_trace": self.coordinator.last_verify_trace,
+            "last_command": self.coordinator.last_command,
+            "last_command_seconds": self.coordinator.last_command_seconds,
+            "last_command_via": self.coordinator.last_command_via,
             "live_state": self._override is not None,
             "control_mode": control_mode,
             "ble_mac": ble_mac,
@@ -349,6 +352,7 @@ class SolityLock(CoordinatorEntity[SolityStatusCoordinator], LockEntity, Restore
         self.coordinator.mark_motor_active()
         self.async_write_ha_state()
 
+        started = time.monotonic()
         control_mode = self._entry.options.get(CONF_CONTROL_MODE, DEFAULT_CONTROL_MODE)
         ble_mac = self._entry.options.get(CONF_BLE_MAC) or self.coordinator.ble_mac
         ble_success = False
@@ -383,6 +387,10 @@ class SolityLock(CoordinatorEntity[SolityStatusCoordinator], LockEntity, Restore
             self._is_locking = False
             self.async_write_ha_state()
 
+        self.coordinator.record_command(
+            "lock", time.monotonic() - started, "ble" if ble_success else "cloud"
+        )
+
         self._set_override(True)
         self.coordinator.start_verify()
         await self._log_coord.async_request_refresh()
@@ -397,6 +405,7 @@ class SolityLock(CoordinatorEntity[SolityStatusCoordinator], LockEntity, Restore
         self.coordinator.mark_motor_active()
         self.async_write_ha_state()
 
+        started = time.monotonic()
         control_mode = self._entry.options.get(CONF_CONTROL_MODE, DEFAULT_CONTROL_MODE)
         ble_mac = self._entry.options.get(CONF_BLE_MAC) or self.coordinator.ble_mac
         ble_success = False
@@ -430,6 +439,10 @@ class SolityLock(CoordinatorEntity[SolityStatusCoordinator], LockEntity, Restore
         else:
             self._is_unlocking = False
             self.async_write_ha_state()
+
+        self.coordinator.record_command(
+            "unlock", time.monotonic() - started, "ble" if ble_success else "cloud"
+        )
 
         self._set_override(False)
         self.coordinator.mark_unlocked()

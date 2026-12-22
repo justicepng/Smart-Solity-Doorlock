@@ -14,15 +14,32 @@
         "data": {
           "device_id": "Door lock"
         }
+      },
+      "reconfigure": {
+        "title": "Reconfigure account",
+        "description": "Switch the Smart Solity account (email / password) while keeping existing devices and entities.",
+        "data": {
+          "email": "Email / ID",
+          "password": "Password"
+        }
+      },
+      "reconfigure_device": {
+        "title": "Select door lock",
+        "description": "Select the matching door lock on the new account.",
+        "data": {
+          "device_id": "Door lock"
+        }
       }
     },
     "error": {
       "invalid_auth": "Invalid ID or password.",
       "cannot_connect": "Cannot connect to the Smart Solity server.",
-      "no_devices": "No door locks found on this account."
+      "no_devices": "No door locks found on this account.",
+      "device_not_shared": "No shared door lock found on this account. Invite it as a member from the owner app first."
     },
     "abort": {
-      "already_configured": "This door lock is already configured."
+      "already_configured": "This door lock is already configured.",
+      "reconfigure_successful": "Reconfiguration was successful."
     }
   },
   "options": {

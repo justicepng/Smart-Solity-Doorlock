@@ -16,6 +16,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import SolityAuthError, SolityClient, SolityError, hash_password
 from .const import (
+    CONF_API_DEVICE_ID,
     CONF_AUTO_CLOSE_SECONDS,
     CONF_BLE_APP_KEY,
     CONF_BLE_FALLBACK_SECONDS,
@@ -130,6 +131,84 @@ class SolityConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_MEMBER_ID: device.get("myDeviceMemberId") or "",
             },
         )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Switch account credentials while preserving existing entities."""
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            email = user_input[CONF_EMAIL]
+            hashed = hash_password(user_input[CONF_PASSWORD])
+            client = SolityClient(async_get_clientsession(self.hass), email, hashed)
+            try:
+                await client.login()
+                devices = await client.get_devices()
+            except SolityAuthError:
+                errors["base"] = "invalid_auth"
+            except SolityError:
+                errors["base"] = "cannot_connect"
+            else:
+                self._email, self._hashed, self._devices = email, hashed, devices
+                ids = [d.get("myDeviceId") for d in devices]
+                if entry.data[CONF_DEVICE_ID] in ids:
+                    return self._finish_reconfigure(entry.data[CONF_DEVICE_ID])
+                if not devices:
+                    errors["base"] = "device_not_shared"
+                elif len(devices) == 1:
+                    return self._finish_reconfigure(ids[0])
+                else:
+                    return await self.async_step_reconfigure_device()
+
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=self.add_suggested_values_to_schema(
+                USER_SCHEMA, {CONF_EMAIL: entry.data.get(CONF_EMAIL)}
+            ),
+            errors=errors,
+        )
+
+    async def async_step_reconfigure_device(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Select the matching lock when the new account has multiple locks."""
+        if user_input is not None:
+            return self._finish_reconfigure(user_input[CONF_DEVICE_ID])
+        options = {
+            d.get("myDeviceId"): (d.get("myDeviceNickName") or d.get("myDeviceId"))
+            for d in self._devices
+        }
+        return self.async_show_form(
+            step_id="reconfigure_device",
+            data_schema=vol.Schema({vol.Required(CONF_DEVICE_ID): vol.In(options)}),
+        )
+
+    @callback
+    def _finish_reconfigure(self, selected_id: str | None) -> ConfigFlowResult:
+        entry = self._get_reconfigure_entry()
+        api_device_id = None if selected_id == entry.data[CONF_DEVICE_ID] else selected_id
+        chosen = next(
+            (d for d in self._devices if d.get("myDeviceId") == selected_id),
+            {},
+        )
+        new_data = {
+            **entry.data,
+            CONF_EMAIL: self._email,
+            CONF_HASHED_PWD: self._hashed,
+            CONF_BLE_MAC: chosen.get("myDeviceBleMacAddr") or entry.data.get(CONF_BLE_MAC, ""),
+            CONF_BLE_APP_KEY: chosen.get("regDeviceAppKey") or entry.data.get(CONF_BLE_APP_KEY, ""),
+            CONF_MEMBER_ID: chosen.get("myDeviceMemberId") or entry.data.get(CONF_MEMBER_ID, ""),
+        }
+        if api_device_id:
+            new_data[CONF_API_DEVICE_ID] = api_device_id
+        else:
+            new_data.pop(CONF_API_DEVICE_ID, None)
+
+        changed = self.hass.config_entries.async_update_entry(entry, data=new_data)
+        if not changed:
+            self.hass.config_entries.async_schedule_reload(entry.entry_id)
+        return self.async_abort(reason="reconfigure_successful")
 
     @staticmethod
     @callback

@@ -27,6 +27,7 @@ from .const import (
     DOMAIN,
     LOG_CODE_CLOSE,
     LOG_MEDIA_REMOTE,
+    MOTOR_SAG_SECONDS,
     OPEN_LOG_CODES,
     RECOVER_DELAYS,
     TOLERATED_LOG_FAILURES,
@@ -90,9 +91,13 @@ class SolityStatusCoordinator(DataUpdateCoordinator[dict]):
         self.last_verify_polls: int | None = None
         self.last_verify_result: str | None = None
         self.last_verify_trace: list[dict[str, Any]] = []
+        self.last_command: str | None = None
+        self.last_command_seconds: float | None = None
+        self.last_command_via: str | None = None
         self._fast = False
         self._door_assumed = False
         self.last_motor_at: float = 0.0
+        self._rest_battery: int | None = None
 
     async def async_sync_face_nicknames(self, force: bool = False) -> dict[str, str]:
         """Fetch face key nicknames from Solity Cloud and update cache."""
@@ -192,7 +197,8 @@ class SolityStatusCoordinator(DataUpdateCoordinator[dict]):
         self._failures = 0
         self.last_poll_ok = True
         self._door_assumed = False
-        return {**base_data, **data}
+        merged = self._rest_corrected({**base_data, **data})
+        return merged
 
     async def _async_fast_refresh(self) -> None:
         """One post-open status poll with the short timeout."""
@@ -230,6 +236,31 @@ class SolityStatusCoordinator(DataUpdateCoordinator[dict]):
     def mark_motor_active(self) -> None:
         """Record motor actuation timestamp for battery voltage sag compensation."""
         self.last_motor_at = time.monotonic()
+
+    def _rest_corrected(self, data: dict) -> dict:
+        """Keep the at-rest battery while the motor drags the reading down."""
+        battery = _as_int(data.get("battery"))
+        if battery is None:
+            return data
+        now = time.monotonic()
+        if self.last_motor_at == 0.0 or (now - self.last_motor_at) > MOTOR_SAG_SECONDS:
+            self._rest_battery = battery
+            return data
+        if self._rest_battery is not None and battery < self._rest_battery:
+            _LOGGER.debug(
+                "Solity battery under load %s%%, keeping %s%%",
+                battery,
+                self._rest_battery,
+            )
+            return {**data, "battery": self._rest_battery}
+        return data
+
+    @callback
+    def record_command(self, action: str, seconds: float, via: str) -> None:
+        """Remember how long the latest lock/unlock call took and via which path."""
+        self.last_command = action
+        self.last_command_seconds = round(seconds, 2)
+        self.last_command_via = via
 
     @callback
     def mark_unlocked(self, assume_open: bool = False) -> None:

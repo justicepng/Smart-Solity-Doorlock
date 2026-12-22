@@ -11,6 +11,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import SolityClient
 from .const import (
+    CONF_API_DEVICE_ID,
     CONF_DEVICE_ID,
     CONF_EMAIL,
     CONF_HASHED_PWD,
@@ -66,7 +67,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SolityConfigEntry) -> bo
     """Set up Smart Solity from a config entry."""
     session = async_get_clientsession(hass)
     client = SolityClient(session, entry.data[CONF_EMAIL], entry.data[CONF_HASHED_PWD])
-    device_id = entry.data[CONF_DEVICE_ID]
+    device_id = entry.data.get(CONF_API_DEVICE_ID) or entry.data[CONF_DEVICE_ID]
 
     # Clear previous session taken issue if any
     ir.async_delete_issue(hass, DOMAIN, _issue_id(entry))

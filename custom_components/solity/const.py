@@ -9,6 +9,7 @@ CONF_EMAIL = "email"
 CONF_PASSWORD = "password"
 CONF_HASHED_PWD = "hashed_pwd"
 CONF_DEVICE_ID = "device_id"
+CONF_API_DEVICE_ID = "api_device_id"
 CONF_NICKNAME = "nickname"
 
 # Event-log poll (fast, seconds) — detects external open/close/fingerprint/face.
@@ -78,6 +79,7 @@ VERIFY_TRACE_LEN = 15
 VERIFY_POLL_TIMEOUT = 2.5
 VERIFY_POLL_RETRIES = 3
 RECOVER_DELAYS = (60, 120, 300)
+MOTOR_SAG_SECONDS = 15
 ISSUE_SESSION_TAKEN = "session_taken"
 
 EVENT_OPEN = "open"

@@ -3,7 +3,7 @@
 솔리티(SOLITY) 스마트 도어락을 **SmartThings 없이** 솔리티 클라우드 API 및 ESPHome 블루투스 프록시(Bluetooth Proxy)로 직접 연동하는 Home Assistant 커스텀 통합구성요소입니다.
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/default)
-[![version](https://img.shields.io/badge/version-v1.7.0-blue.svg)](https://github.com/justicepng/Smart-Solity-Doorlock/releases)
+[![version](https://img.shields.io/badge/version-v1.7.1-blue.svg)](https://github.com/justicepng/Smart-Solity-Doorlock/releases)
 
 ---
 
@@ -80,7 +80,7 @@ Home Assistant **설정** ➔ **기기 및 서비스** ➔ **통합구성요소 
 
 | 엔티티 | 표시 이름 (기본값) | 설명 | 주요 속성 |
 | :--- | :--- | :--- | :--- |
-| `lock.<도어락이름>` | `우리집 도어락` | 도어락 데드볼트 잠금/해제 및 상태 | `sub_latch`, `system_mode`, `is_unclosed`, `control_mode`, `ble_mac`, `ble_available`, `last_access_who`, `last_access_method`, `last_access_time` |
+| `lock.<도어락이름>` | `우리집 도어락` | 도어락 데드볼트 잠금/해제 및 상태 | `sub_latch`, `system_mode`, `is_unclosed`, `control_mode`, `ble_mac`, `ble_available`, `last_command`, `last_command_seconds`, `last_command_via`, `last_access_who`, `last_access_method`, `last_access_time` |
 | `sensor.<도어락이름>_battery` | `배터리` | 배터리 잔량 (%) | `battery`, `device_class: battery` |
 | `sensor.<도어락이름>_last_access` | `마지막 출입 기록` | 대시보드 표시용 최근 출입 기록 (누가 / 어떻게 / 시각) | `who`, `method`, `method_code`, `direction` (`inside`/`outside`), `datetime` |
 | `sensor.<도어락이름>_last_access_time` | `마지막 출입 시각` | 최근 문 열림 발생 시각 (Timestamp, 상대 시간 표시) | `who`, `method`, `direction`, `datetime` |
@@ -163,6 +163,12 @@ action:
 ---
 
 ## 📋 릴리스 변경 이력 (Changelog)
+
+### v1.7.1 (2026-12-22)
+- **제어 명령 지연/경로 진단 속성 추가**: `lock` 엔티티에 `last_command`(`lock`/`unlock`), `last_command_seconds`(소요 시간), `last_command_via`(`ble`/`cloud`) 속성을 기록하여 실제 응답 지연과 제어 경로를 즉시 확인 가능.
+- **통합 `재구성(Reconfigure)` 지원**: HA [기기 및 서비스 → ⋮ → 재구성]에서 기존 엔티티 ID와 자동화를 유지한 채 솔리티 계정(이메일/비밀번호)을 안전하게 교체 가능 (`HA 2026.12` 호환).
+- **배터리 전압 강하 보정 코디네이터 일원화 & 디버그 로그**: `coordinator.py` 레벨에서 모터 구동 후 15초간 일시적 배터리 하락을 통합 보정하고, `api.py`에 제어 명령(`open`/`close`) 응답 디버그 로그 추가.
+- **GitHub Actions 자동 릴리스 워크플로우 추가**: `manifest.json` 버전 변경 시 자동으로 태그 및 GitHub Release가 생성되어 HACS 업데이트 누락 방지.
 
 ### v1.7.0 (2026-12-22)
 - **상태 확인용 신규 센서 및 진단 엔티티 대폭 보강** (`Smart-Solity-Doorlock-BLE` 참고, 추가 폴링 없이 기존 수신 데이터 재활용):
